@@ -1,6 +1,8 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PragmaRX\Google2FA\Google2FA;
 use Tests\TestCase;
 
 /*
@@ -44,7 +46,10 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/**
+ * The code an authenticator app would show right now for this user.
+ */
+function currentTwoFactorCode(User $user): string
 {
-    // ..
+    return app(Google2FA::class)->getCurrentOtp(decrypt($user->two_factor_secret));
 }

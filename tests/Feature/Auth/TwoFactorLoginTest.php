@@ -3,19 +3,10 @@
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Laravel\Fortify\Features;
-use PragmaRX\Google2FA\Google2FA;
 
 beforeEach(function () {
     $this->skipUnlessFortifyHas(Features::twoFactorAuthentication());
 });
-
-/**
- * The code an authenticator app would show right now for this user.
- */
-function currentTwoFactorCode(User $user): string
-{
-    return app(Google2FA::class)->getCurrentOtp(decrypt($user->two_factor_secret));
-}
 
 /**
  * Pass the password step, leaving the user on the two-factor challenge.
