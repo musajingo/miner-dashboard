@@ -44,6 +44,9 @@ class Security extends Component
     #[Locked]
     public string $manualSetupKey = '';
 
+    #[Locked]
+    public ?string $twoFactorNotice = null;
+
     public bool $showModal = false;
 
     public bool $showVerificationStep = false;
@@ -56,6 +59,8 @@ class Security extends Component
      */
     public function mount(DisableTwoFactorAuthentication $disableTwoFactorAuthentication): void
     {
+        $this->twoFactorNotice = session()->pull('two_factor.notice');
+
         $this->canManageTwoFactor = Features::canManageTwoFactorAuthentication();
 
         if ($this->canManageTwoFactor) {

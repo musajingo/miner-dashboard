@@ -3,6 +3,10 @@
 
     <flux:heading level="2" class="sr-only">{{ __('Security settings') }}</flux:heading>
 
+    @if ($twoFactorNotice)
+        <flux:callout variant="warning" icon="shield-exclamation" class="mb-6" :heading="$twoFactorNotice" />
+    @endif
+
     <x-settings.layout :heading="__('Update password')" :subheading="__('Ensure your account is using a long, random password to stay secure')">
         <form method="POST" wire:submit="updatePassword" class="mt-6 space-y-6">
             <flux:input

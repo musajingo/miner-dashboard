@@ -87,7 +87,7 @@ test('a recovery code works only once', function () {
 test('login is blocked after 5 attempts in a minute', function () {
     $user = User::factory()->create();
 
-    foreach (range(1, 5) as $attempt) {
+    for ($attempt = 1; $attempt <= 5; $attempt++) {
         $this->post(route('login.store'), ['email' => $user->email, 'password' => 'wrong-password'])
             ->assertSessionHasErrors('email');
     }
@@ -102,7 +102,7 @@ test('the two-factor challenge is blocked after 5 attempts in a minute', functio
     $user = User::factory()->withTwoFactor()->create();
     passPasswordStep($user);
 
-    foreach (range(1, 5) as $attempt) {
+    for ($attempt = 1; $attempt <= 5; $attempt++) {
         $this->post(route('two-factor.login.store'), ['code' => '000000']);
     }
 
