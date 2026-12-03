@@ -32,11 +32,11 @@ class MinerPoolController extends Controller
         $validated = $request->validated();
 
         $changedFields = $updateMinerPool->handle(
-            $miner,
-            $user,
-            $validated['pool_url'],
-            $validated['worker_name'],
-            (string) $request->ip(),
+            miner: $miner,
+            changedBy: $user,
+            poolUrl: $validated['pool_url'],
+            workerName: $validated['worker_name'],
+            ipAddress: (string) $request->ip(),
         );
 
         $status = $changedFields === 0

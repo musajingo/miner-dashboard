@@ -34,7 +34,7 @@ class AvatarController extends Controller
 
         abort_if($path === null || ! Storage::disk(StoreAvatar::DISK)->exists($path), 404);
 
-        $mime = collect(StoreAvatar::TYPES)->firstWhere('extension', pathinfo($path, PATHINFO_EXTENSION))['mime'] ?? null;
+        $mime = StoreAvatar::mimeFor($path);
 
         abort_if($mime === null, 404);
 

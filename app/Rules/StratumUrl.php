@@ -17,6 +17,7 @@ class StratumUrl implements ValidationRule
     /**
      * Scheme, host, port. Nothing before the host (no user@) and nothing after the port.
      * The port has no leading zero; its range is checked separately.
+     * IPv6 hosts like [::1] are rejected on purpose: pools use hostnames or IPv4.
      */
     private const PATTERN = '#^stratum\+(?:tcp|ssl)://(?<host>[^:/?\#@\s]+):(?<port>[1-9][0-9]{0,4})$#D';
 

@@ -38,6 +38,22 @@ class StoreAvatar
     ];
 
     /**
+     * The Content-Type for a stored avatar, found by its extension. Null if it's not one of ours.
+     */
+    public static function mimeFor(string $path): ?string
+    {
+        $extension = pathinfo($path, PATHINFO_EXTENSION);
+
+        foreach (self::TYPES as $type) {
+            if ($type['extension'] === $extension) {
+                return $type['mime'];
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * @return string The stored path, e.g. avatars/0193....jpg
      */
     public function handle(User $user, UploadedFile $file): string
