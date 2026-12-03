@@ -20,6 +20,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string $id
  * @property string $name
  * @property string $email
+ * @property string|null $avatar_path
  * @property Carbon|null $email_verified_at
  * @property string $password
  * @property string|null $two_factor_secret
@@ -60,6 +61,16 @@ class User extends Authenticatable implements MustVerifyEmail
         return Str::length($initials) > 1
             ? Str::substr($initials, 0, 1).Str::substr($initials, -1)
             : $initials;
+    }
+
+    /**
+     * URL of the user's picture, served by AvatarController. The version stops stale caching.
+     */
+    public function avatarUrl(): ?string
+    {
+        return $this->avatar_path === null
+            ? null
+            : route('avatar.show', ['v' => substr(md5($this->avatar_path), 0, 8)]);
     }
 
     /**

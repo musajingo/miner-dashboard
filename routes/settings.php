@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AvatarController;
 use App\Livewire\Settings\Appearance;
 use App\Livewire\Settings\Profile;
 use App\Livewire\Settings\Security;
@@ -9,6 +10,9 @@ Route::middleware(['auth'])->group(function () {
     Route::redirect('settings', 'settings/profile');
 
     Route::livewire('settings/profile', Profile::class)->name('profile.edit');
+
+    Route::post('settings/avatar', [AvatarController::class, 'update'])->name('avatar.update');
+    Route::get('settings/avatar', [AvatarController::class, 'show'])->name('avatar.show');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {

@@ -33,7 +33,8 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Off: private files (like avatars) are only served by our own controllers.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],
