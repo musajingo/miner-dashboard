@@ -4,6 +4,8 @@ A small Laravel app where a logged-in customer manages their mining machines.
 
 **Part 2 (code review):** see [CODE_REVIEW.md](CODE_REVIEW.md).
 
+**Part 3 (deploy and backups):** see [Deploy on Ubuntu](#part-3-deploy-on-ubuntu) and [Backups](#backups-the-web-server-cant-read-or-delete).
+
 ## Requirements
 
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker Engine with Compose v2).
@@ -79,3 +81,33 @@ docker compose exec app php artisan tinker
 docker compose down                       # stop (keeps database data)
 docker compose down -v                    # stop and DELETE all database data
 ```
+
+## Part 3: Deploy on Ubuntu
+
+1. **Server:** log in with SSH keys only, no root login. Turn on automatic security updates and `fail2ban`.
+2. **Firewall:** only SSH, 80 and 443 are open.
+    ```bash
+    ufw default deny incoming && ufw allow OpenSSH && ufw allow 80,443/tcp && ufw enable
+    ```
+3. **PHP:** `php8.5-fpm`, with `cgi.fix_pathinfo=0` like [docker/php/php.ini](docker/php/php.ini).
+4. **App:** `composer install --no-dev`, `npm run build`, `APP_DEBUG=false`, `php artisan migrate --force`. Only `storage/` and `bootstrap/cache/` are writable.
+5. **nginx:** same rules as [docker/nginx/default.conf](docker/nginx/default.conf). Only `public/index.php` runs as PHP, so an uploaded PHP file can never run.
+6. **SSL:** `certbot --nginx -d miners.example.com`. Free certificate, renews itself, redirects HTTP to HTTPS.
+
+## Backups the web server can't read or delete
+
+Every night: dump the database and copy the avatar files, then:
+
+- **Can't read:** encrypt them with a **public key** ([age](https://age-encryption.org/)). The private key that opens them is kept offline, never on the server.
+- **Can't delete:** upload them to an S3 bucket. The server's key can only upload, not read or delete.
+- **Test a restore** once a month.
+
+```bash
+mysqldump --single-transaction mm_international | gzip | age -r "$BACKUP_PUBLIC_KEY" \
+  | aws s3 cp - "s3://mm-backups/db/$(date +%F).sql.gz.age"
+```
+
+## Production notes
+
+- **Real IPs in the audit log:** behind a load balancer, set `trustProxies(at: [...])` in `bootstrap/app.php` to the proxy's IPs. Never `*`, or anyone can fake their IP.
+- **Audit log can't be changed:** the app's database user only gets `SELECT` and `INSERT` on `miner_change_logs`.
