@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\MinerPoolController;
+use App\Livewire\Dashboard;
 use App\Livewire\Miners\Create as MinersCreate;
 use App\Livewire\Miners\Index as MinersIndex;
 use Illuminate\Support\Facades\Route;
@@ -8,7 +9,7 @@ use Illuminate\Support\Facades\Route;
 Route::view('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::view('dashboard', 'dashboard')->name('dashboard');
+    Route::livewire('dashboard', Dashboard::class)->name('dashboard');
 });
 
 // Miners control where earnings go, so every miner page needs confirmed 2FA.
