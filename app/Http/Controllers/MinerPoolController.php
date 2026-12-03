@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Miners\UpdateMinerPool;
 use App\Http\Requests\UpdateMinerPoolRequest;
 use App\Models\Miner;
+use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
@@ -21,12 +23,26 @@ class MinerPoolController extends Controller
         return view('miners.edit-pool', ['miner' => $miner]);
     }
 
-    public function update(UpdateMinerPoolRequest $request, Miner $miner): RedirectResponse
+    public function update(UpdateMinerPoolRequest $request, Miner $miner, UpdateMinerPool $updateMinerPool): RedirectResponse
     {
-        $miner->update($request->validated());
+        /** @var User $user */
+        $user = $request->user();
 
-        return redirect()
-            ->route('miners.index')
-            ->with('status', __('Pool settings for :name updated.', ['name' => $miner->name]));
+        /** @var array{pool_url: string, worker_name: string} $validated */
+        $validated = $request->validated();
+
+        $changedFields = $updateMinerPool->handle(
+            $miner,
+            $user,
+            $validated['pool_url'],
+            $validated['worker_name'],
+            (string) $request->ip(),
+        );
+
+        $status = $changedFields === 0
+            ? __('No changes to save for :name.', ['name' => $miner->name])
+            : __('Pool settings for :name updated.', ['name' => $miner->name]);
+
+        return redirect()->route('miners.index')->with('status', $status);
     }
 }

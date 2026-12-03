@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Miner;
+use App\Models\MinerChangeLog;
 use App\Models\User;
 use Illuminate\Support\Str;
 
@@ -31,6 +32,8 @@ test('a user cannot change another user\'s miner', function () {
     expect($miner->fresh())
         ->pool_url->toBe(OLD_POOL)
         ->worker_name->toBe('owner.rig01');
+
+    expect(MinerChangeLog::count())->toBe(0);
 });
 
 test('another user gets 403 even when sending invalid data', function () {
