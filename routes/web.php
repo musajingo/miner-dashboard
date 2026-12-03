@@ -1,5 +1,6 @@
 <?php
 
+use App\Livewire\Miners\Create as MinersCreate;
 use App\Livewire\Miners\Index as MinersIndex;
 use Illuminate\Support\Facades\Route;
 
@@ -12,6 +13,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 // Miners control where earnings go, so every miner page needs confirmed 2FA.
 Route::middleware(['auth', 'verified', 'two-factor.enabled'])->group(function () {
     Route::livewire('miners', MinersIndex::class)->name('miners.index');
+    Route::livewire('miners/create', MinersCreate::class)->name('miners.create');
 });
 
 require __DIR__.'/settings.php';
