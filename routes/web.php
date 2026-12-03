@@ -21,6 +21,7 @@ Route::middleware(['auth', 'verified', 'two-factor.enabled'])->group(function ()
         ->name('miners.pool.edit');
     Route::patch('miners/{miner}/pool', [MinerPoolController::class, 'update'])
         ->whereUuid('miner')
+        ->middleware('throttle:pool-updates')
         ->name('miners.pool.update');
 });
 
