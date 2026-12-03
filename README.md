@@ -2,6 +2,8 @@
 
 A small Laravel app where a logged-in customer manages their mining machines.
 
+**Part 2 (code review):** see [CODE_REVIEW.md](CODE_REVIEW.md).
+
 ## Requirements
 
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker Engine with Compose v2).
