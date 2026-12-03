@@ -10,6 +10,8 @@ services:
         depends_on:
             mysql:
                 condition: service_healthy
+            mailpit:
+                condition: service_started
 
     nginx:
         image: nginx:stable-alpine
@@ -42,6 +44,11 @@ services:
             interval: 5s
             timeout: 5s
             retries: 20
+
+    mailpit:
+        image: axllent/mailpit:latest
+        ports:
+            - "127.0.0.1:${MAIL_DASHBOARD_PORT:-8025}:8025"
 
     node:
         image: node:22-alpine
