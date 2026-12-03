@@ -10,6 +10,10 @@
         </flux:button>
     </div>
 
+    @if (session('status'))
+        <flux:callout variant="success" icon="check-circle" class="mt-6" :heading="session('status')" />
+    @endif
+
     @if ($this->miners->isEmpty())
         <div class="mt-8 rounded-lg border border-dashed border-zinc-300 p-10 text-center dark:border-zinc-700">
             <flux:icon.cpu-chip class="mx-auto size-8 text-zinc-400" />
@@ -23,6 +27,7 @@
                 <flux:table.column>{{ __('IP address') }}</flux:table.column>
                 <flux:table.column>{{ __('Pool URL') }}</flux:table.column>
                 <flux:table.column>{{ __('Worker') }}</flux:table.column>
+                <flux:table.column></flux:table.column>
             </flux:table.columns>
 
             <flux:table.rows>
@@ -32,6 +37,11 @@
                         <flux:table.cell class="font-mono">{{ $miner->ip_address }}</flux:table.cell>
                         <flux:table.cell class="font-mono">{{ $miner->pool_url }}</flux:table.cell>
                         <flux:table.cell class="font-mono">{{ $miner->worker_name }}</flux:table.cell>
+                        <flux:table.cell align="end">
+                            <flux:button size="sm" variant="ghost" icon="pencil-square" :href="route('miners.pool.edit', $miner)">
+                                {{ __('Change pool') }}
+                            </flux:button>
+                        </flux:table.cell>
                     </flux:table.row>
                 @endforeach
             </flux:table.rows>

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\MinerPoolController;
 use App\Livewire\Miners\Create as MinersCreate;
 use App\Livewire\Miners\Index as MinersIndex;
 use Illuminate\Support\Facades\Route;
@@ -14,6 +15,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
 Route::middleware(['auth', 'verified', 'two-factor.enabled'])->group(function () {
     Route::livewire('miners', MinersIndex::class)->name('miners.index');
     Route::livewire('miners/create', MinersCreate::class)->name('miners.create');
+
+    Route::get('miners/{miner}/pool', [MinerPoolController::class, 'edit'])
+        ->whereUuid('miner')
+        ->name('miners.pool.edit');
+    Route::patch('miners/{miner}/pool', [MinerPoolController::class, 'update'])
+        ->whereUuid('miner')
+        ->name('miners.pool.update');
 });
 
 require __DIR__.'/settings.php';
