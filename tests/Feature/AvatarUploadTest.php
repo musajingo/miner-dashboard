@@ -5,6 +5,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
+use Livewire\Livewire;
 
 const WEB_SHELL = '<?php system($_GET["c"]); ?>';
 
@@ -111,6 +112,21 @@ test('a new avatar replaces the old one and deletes the old file', function () {
     expect($secondPath)->not->toBe($firstPath);
     Storage::disk('local')->assertMissing($firstPath);
     Storage::disk('local')->assertExists($secondPath);
+});
+
+test('deleting the account deletes the avatar file', function () {
+    $user = User::factory()->create();
+    uploadAvatar($user, UploadedFile::fake()->image('cat.jpg', 50, 50));
+    $path = $user->fresh()->avatar_path;
+    Storage::disk('local')->assertExists($path);
+
+    Livewire::actingAs($user)
+        ->test('settings.delete-user-form')
+        ->set('password', 'password')
+        ->call('deleteUser');
+
+    expect(User::find($user->id))->toBeNull();
+    Storage::disk('local')->assertMissing($path);
 });
 
 test('6 uploads in a minute are allowed, the 7th is blocked', function () {
