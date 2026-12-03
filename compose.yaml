@@ -1,0 +1,55 @@
+name: mm-international
+
+services:
+    app:
+        build:
+            context: .
+            dockerfile: docker/php/Dockerfile
+        volumes:
+            - .:/var/www/html
+        depends_on:
+            mysql:
+                condition: service_healthy
+
+    nginx:
+        image: nginx:stable-alpine
+        ports:
+            - "127.0.0.1:${APP_PORT:-8000}:80"
+        volumes:
+            - .:/var/www/html:ro
+            - ./docker/nginx:/etc/nginx/conf.d:ro
+        depends_on:
+            - app
+
+    mysql:
+        image: mysql:8.4
+        environment:
+            MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+            MYSQL_DATABASE: ${DB_DATABASE}
+            MYSQL_USER: ${DB_USERNAME}
+            MYSQL_PASSWORD: ${DB_PASSWORD}
+        ports:
+            - "127.0.0.1:${DB_FORWARD_PORT:-3306}:3306"
+        volumes:
+            - mysql-data:/var/lib/mysql
+            - ./docker/mysql/create-testing-database.sh:/docker-entrypoint-initdb.d/10-create-testing-database.sh:ro
+        healthcheck:
+            test:
+                [
+                    "CMD-SHELL",
+                    "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent",
+                ]
+            interval: 5s
+            timeout: 5s
+            retries: 20
+
+    node:
+        image: node:22-alpine
+        working_dir: /var/www/html
+        command: sh -c "npm ci && npm run build"
+        volumes:
+            - .:/var/www/html
+            - /var/www/html/node_modules
+
+volumes:
+    mysql-data:
