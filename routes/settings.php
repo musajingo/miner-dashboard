@@ -11,7 +11,9 @@ Route::middleware(['auth'])->group(function () {
 
     Route::livewire('settings/profile', Profile::class)->name('profile.edit');
 
-    Route::post('settings/avatar', [AvatarController::class, 'update'])->name('avatar.update');
+    Route::post('settings/avatar', [AvatarController::class, 'update'])
+        ->middleware('throttle:6,1')
+        ->name('avatar.update');
     Route::get('settings/avatar', [AvatarController::class, 'show'])->name('avatar.show');
 });
 

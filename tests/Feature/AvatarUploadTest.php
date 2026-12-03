@@ -113,6 +113,22 @@ test('a new avatar replaces the old one and deletes the old file', function () {
     Storage::disk('local')->assertExists($secondPath);
 });
 
+test('6 uploads in a minute are allowed, the 7th is blocked', function () {
+    $user = User::factory()->create();
+
+    for ($upload = 1; $upload <= 6; $upload++) {
+        uploadAvatar($user, UploadedFile::fake()->image('cat.jpg', 50, 50))
+            ->assertSessionHasNoErrors();
+    }
+
+    $lastPath = $user->fresh()->avatar_path;
+
+    uploadAvatar($user, UploadedFile::fake()->image('cat.jpg', 50, 50))
+        ->assertTooManyRequests();
+
+    expect($user->fresh()->avatar_path)->toBe($lastPath);
+});
+
 test('the avatar is served as an image with safe headers', function () {
     $user = User::factory()->create();
     uploadAvatar($user, UploadedFile::fake()->image('me.jpg', 100, 100));
